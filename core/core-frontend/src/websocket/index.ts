@@ -39,9 +39,12 @@ export default {
         prefix = window.DataEaseBi.baseUrl
       } else {
         // const href = window.location.href
-        prefix = location.origin + location.pathname
-        if (env.MODE === 'dev') {
+        if (basePath && basePath.startsWith('http')) {
+          prefix = new URL(basePath).origin + '/'
+        } else if (env.MODE === 'dev') {
           prefix = dev.server.proxy[basePath].target + '/'
+        } else {
+          prefix = location.origin + location.pathname
         }
       }
       if (!prefix.endsWith('/')) {

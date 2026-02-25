@@ -2,12 +2,16 @@ package io.dataease.substitute.permissions.user;
 
 
 import io.dataease.api.permissions.user.dto.LangSwitchRequest;
+import io.dataease.api.permissions.user.dto.ModifyPwdRequest;
 import io.dataease.api.permissions.user.vo.CurIpVO;
 import io.dataease.api.permissions.user.vo.UserFormVO;
+import io.dataease.auth.config.SubstituleLoginConfig;
 import io.dataease.exception.DEException;
 import io.dataease.i18n.Lang;
 import io.dataease.utils.CacheUtils;
 import io.dataease.utils.IPUtils;
+import io.dataease.utils.RsaUtils;
+import jakarta.annotation.Resource;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -24,6 +28,9 @@ import static io.dataease.constant.CacheConstant.UserCacheConstant.USER_COMMUNIT
 @RestController
 @RequestMapping("/user")
 public class SubstituteUserServer {
+
+    @Resource
+    private SubstituleLoginConfig substituleLoginConfig;
 
     @GetMapping("/info")
     public Map<String, Object> info() {
@@ -71,5 +78,18 @@ public class SubstituteUserServer {
             DEException.throwException("无效language");
         }
         CacheUtils.put(USER_COMMUNITY_LANGUAGE, "de", lang);
+    }
+
+    @PostMapping("/modifyPwd")
+    public void modifyPwd(@RequestBody ModifyPwdRequest request) {
+        if (request == null || StringUtils.isBlank(request.getPwd()) || StringUtils.isBlank(request.getNewPwd())) {
+            DEException.throwException("密码不能为空");
+        }
+        String oldPwd = RsaUtils.decryptStr(request.getPwd());
+        String newPwd = RsaUtils.decryptStr(request.getNewPwd());
+        if (!StringUtils.equals(oldPwd, SubstituleLoginConfig.getPwd())) {
+            DEException.throwException("原始密码错误");
+        }
+        substituleLoginConfig.modifyPwd(newPwd);
     }
 }

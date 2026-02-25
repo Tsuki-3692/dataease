@@ -62,6 +62,12 @@ public class CalciteProvider extends Provider {
     private String FILE_PATH;
     @Value("${dataease.path.custom-drivers:/opt/dataease2.0/custom-drivers/}")
     private String CUSTOM_PATH;
+    @Value("${dataease.datasource.pool.max:10}")
+    private int poolMaxLimit;
+    @Value("${dataease.datasource.pool.initial:1}")
+    private int poolInitialLimit;
+    @Value("${dataease.datasource.pool.min:1}")
+    private int poolMinLimit;
     private static String split = "DE";
 
     @Resource
@@ -980,9 +986,7 @@ public class CalciteProvider extends Provider {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
                                 schema = JdbcSchema.create(rootSchema, ds.getSchemaAlias(), dataSource, null, configuration.getDataBase());
@@ -996,9 +1000,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1013,9 +1015,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1031,9 +1031,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1049,9 +1047,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1066,9 +1062,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1083,9 +1077,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1100,9 +1092,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1117,9 +1107,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1134,9 +1122,7 @@ public class CalciteProvider extends Provider {
                                 if (StringUtils.isNotBlank(configuration.getPassword())) {
                                     dataSource.setPassword(configuration.getPassword());
                                 }
-                                dataSource.setInitialSize(configuration.getInitialPoolSize());
-                                dataSource.setMaxTotal(configuration.getMaxPoolSize());
-                                dataSource.setMinIdle(configuration.getMinPoolSize());
+                                applyPoolConfig(dataSource, configuration);
                                 dataSource.setDefaultQueryTimeout(Integer.valueOf(configuration.getQueryTimeout()));
                                 startSshSession(configuration, null, ds.getId());
                                 dataSource.setUrl(configuration.getJdbc());
@@ -1151,6 +1137,29 @@ public class CalciteProvider extends Provider {
             });
         }
         return rootSchema;
+    }
+
+    private void applyPoolConfig(BasicDataSource dataSource, DatasourceConfiguration configuration) {
+        int maxTotal = capPool(configuration.getMaxPoolSize(), poolMaxLimit, 10);
+        int minIdle = capPool(configuration.getMinPoolSize(), poolMinLimit, 1);
+        int initialSize = capPool(configuration.getInitialPoolSize(), poolInitialLimit, 1);
+        if (minIdle > maxTotal) {
+            minIdle = maxTotal;
+        }
+        if (initialSize > maxTotal) {
+            initialSize = maxTotal;
+        }
+        dataSource.setInitialSize(initialSize);
+        dataSource.setMaxTotal(maxTotal);
+        dataSource.setMinIdle(minIdle);
+    }
+
+    private int capPool(int configured, int limit, int fallback) {
+        int value = configured > 0 ? configured : fallback;
+        if (limit > 0 && value > limit) {
+            return limit;
+        }
+        return value;
     }
 
     private List<String[]> getDataResult(ResultSet rs) {

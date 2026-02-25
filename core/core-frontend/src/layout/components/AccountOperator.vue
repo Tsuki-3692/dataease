@@ -12,6 +12,7 @@ import { useEmitt } from '@/hooks/web/useEmitt'
 import AboutPage from '@/views/about/index.vue'
 import LangSelector from './LangSelector.vue'
 import router from '@/router'
+import { pathValid } from '@/store/modules/permission'
 import { useCache } from '@/hooks/web/useCache'
 import { useAppearanceStoreWithOut } from '@/store/modules/appearance'
 const appearanceStore = useAppearanceStoreWithOut()
@@ -39,7 +40,12 @@ const logout = async () => {
 }
 
 const linkLoaded = items => {
-  items.forEach(item => linkList.value.push(item))
+  items.forEach(item => {
+    if (item?.link?.startsWith('/sys-setting') && !pathValid(item.link)) {
+      return
+    }
+    linkList.value.push(item)
+  })
   linkList.value.sort(compare('id'))
 }
 const xpackLinkLoaded = items => {
@@ -49,7 +55,12 @@ const xpackLinkLoaded = items => {
       linkList.value.splice(len, 1)
     }
   }
-  items.forEach(item => linkList.value.push(item))
+  items.forEach(item => {
+    if (item?.link?.startsWith('/sys-setting') && !pathValid(item.link)) {
+      return
+    }
+    linkList.value.push(item)
+  })
   if (inPlatformClient.value) {
     len = linkList.value.length
     while (len--) {
@@ -96,12 +107,10 @@ const openPopover = () => {
   unref(popoverRef).popperRef?.delayHide?.()
 }
 
-if (uid.value === '1') {
-  linkLoaded([{ id: 4, link: '/sys-setting/parameter', label: t('commons.system_setting') }])
-  const desktop = wsCache.get('app.desktop')
-  if (!desktop) {
-    linkLoaded([{ id: 2, link: '/modify-pwd/index', label: t('user.change_password') }])
-  }
+linkLoaded([{ id: 4, link: '/sys-setting/parameter', label: t('commons.system_setting') }])
+const desktop = wsCache.get('app.desktop')
+if (!desktop) {
+  linkLoaded([{ id: 2, link: '/modify-pwd/index', label: t('user.change_password') }])
 }
 </script>
 

@@ -7,6 +7,8 @@ import io.dataease.datasource.manage.EngineManage;
 import io.dataease.datasource.provider.CalciteProvider;
 import io.dataease.exception.DEException;
 import io.dataease.extensions.datasource.dto.DatasourceDTO;
+import io.dataease.permissions.manage.RoleManage;
+import io.dataease.permissions.manage.RolePermissionManage;
 import io.dataease.utils.AuthUtils;
 import io.dataease.utils.BeanUtils;
 import io.dataease.utils.IDUtils;
@@ -30,12 +32,14 @@ public class EngineServer implements EngineApi {
     private EngineManage engineManage;
     @Resource
     private CalciteProvider calciteProvider;
+    @Resource
+    private RoleManage roleManage;
+    @Resource
+    private RolePermissionManage rolePermissionManage;
 
     @Override
     public DatasourceDTO getEngine() {
-        if (!AuthUtils.getUser().getUserId().equals(1L)) {
-            DEException.throwException("非管理员，无权访问！");
-        }
+        assertPermission("m:read");
         DatasourceDTO datasourceDTO = new DatasourceDTO();
         List<CoreDeEngine> deEngines = deEngineMapper.selectList(null);
         if (CollectionUtils.isEmpty(deEngines)) {
@@ -48,9 +52,7 @@ public class EngineServer implements EngineApi {
 
     @Override
     public void save(DatasourceDTO datasourceDTO) {
-        if (!AuthUtils.getUser().getUserId().equals(1L)) {
-            DEException.throwException("非管理员，无权访问！");
-        }
+        assertPermission("m:manage");
         if (StringUtils.isNotEmpty(datasourceDTO.getConfiguration())) {
             datasourceDTO.setConfiguration(new String(Base64.getDecoder().decode(datasourceDTO.getConfiguration())));
         }
@@ -68,9 +70,7 @@ public class EngineServer implements EngineApi {
 
     @Override
     public void validate(DatasourceDTO datasourceDTO) throws Exception {
-        if (!AuthUtils.getUser().getUserId().equals(1L)) {
-            DEException.throwException("非管理员，无权访问！");
-        }
+        assertPermission("m:manage");
         CoreDeEngine coreDeEngine = new CoreDeEngine();
         BeanUtils.copyBean(coreDeEngine, datasourceDTO);
         coreDeEngine.setConfiguration(new String(Base64.getDecoder().decode(coreDeEngine.getConfiguration())));
@@ -79,14 +79,13 @@ public class EngineServer implements EngineApi {
 
     @Override
     public void validateById(Long id) throws Exception {
-        if (!AuthUtils.getUser().getUserId().equals(1L)) {
-            DEException.throwException("非管理员，无权访问！");
-        }
+        assertPermission("m:manage");
         engineManage.validate(deEngineMapper.selectById(id));
     }
 
     @Override
     public boolean supportSetKey() throws Exception {
+        assertPermission("m:read");
         List<CoreDeEngine> deEngines = deEngineMapper.selectList(null);
         if (CollectionUtils.isEmpty(deEngines)) {
             return false;
@@ -94,5 +93,23 @@ public class EngineServer implements EngineApi {
             return !deEngines.getFirst().getType().equalsIgnoreCase("h2");
         }
 
+    }
+
+    private void assertPermission(String permission) {
+        if (AuthUtils.getUser() == null) {
+            DEException.throwException("非管理员，无权访问！");
+        }
+        if (AuthUtils.isSysAdmin()) {
+            return;
+        }
+        Long uid = AuthUtils.getUser().getUserId();
+        List<Long> roleIds = roleManage.roleIdsForUser(uid);
+        List<String> permissions = rolePermissionManage.listPermissionsByRoleIds(roleIds);
+        if ("m:read".equals(permission) && roleManage.hasSysSettingMenu(roleIds)) {
+            return;
+        }
+        if (!rolePermissionManage.hasPermission(permissions, permission, null)) {
+            DEException.throwException("非管理员，无权访问！");
+        }
     }
 }

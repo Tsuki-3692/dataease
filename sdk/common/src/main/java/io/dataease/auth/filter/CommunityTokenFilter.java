@@ -37,8 +37,7 @@ public class CommunityTokenFilter implements Filter {
         if (StringUtils.isNotBlank(token) && ObjectUtils.isNotEmpty(userBO = AuthUtils.getUser()) && ObjectUtils.isNotEmpty(userId = userBO.getUserId()) && !LicenseUtil.licenseValid()) {
             String secret = null;
             if (ObjectUtils.isEmpty(CommonBeanFactory.getBean("loginServer"))) {
-                String pwd = SubstituleLoginConfig.getPwd();
-                secret = Md5Utils.md5(pwd);
+                secret = resolveSubstituleSecret(userId);
             } else {
                 Object apisixCacheManage = CommonBeanFactory.getBean("apisixCacheManage");
                 Method method = DeReflectUtil.findMethod(apisixCacheManage.getClass(), "userCacheBO");
@@ -76,5 +75,26 @@ public class CommunityTokenFilter implements Filter {
             httpResponse.setHeader(name, headers.getFirst(name));
         }
         httpResponse.getWriter().write(Objects.requireNonNull(responseEntity.getBody()));
+    }
+
+    private String resolveSubstituleSecret(Long userId) {
+        try {
+            Object mapper = CommonBeanFactory.getBean("perUserMapper");
+            if (ObjectUtils.isNotEmpty(mapper)) {
+                Method selectById = DeReflectUtil.findMethod(mapper.getClass(), "selectById");
+                Object user = ReflectionUtils.invokeMethod(selectById, mapper, userId);
+                if (ObjectUtils.isNotEmpty(user)) {
+                    Method getPwd = DeReflectUtil.findMethod(user.getClass(), "getPwd");
+                    Object pwdObj = ReflectionUtils.invokeMethod(getPwd, user);
+                    if (ObjectUtils.isNotEmpty(pwdObj)) {
+                        return pwdObj.toString();
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            LogUtil.error(ex.getMessage(), ex);
+        }
+        String pwd = SubstituleLoginConfig.getPwd();
+        return Md5Utils.md5(pwd);
     }
 }

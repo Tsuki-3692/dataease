@@ -19,6 +19,8 @@ public class UserCreator implements Serializable {
     private String name;
     @Schema(description = "账号", requiredMode = Schema.RequiredMode.REQUIRED)
     private String account;
+    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String pwd;
     @Schema(description = "邮箱", requiredMode = Schema.RequiredMode.REQUIRED)
     private String email;
     @Schema(description = "电话前缀")
